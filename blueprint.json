@@ -1,0 +1,49 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "login"
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/BlackD-Pixel/pulsea-demo/main/pulsea.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/pulsea-demo-images.php",
+      "data": "<?php\n/**\n * Plugin Name: Pulsea Demo Images\n * Description: Swaps the theme's placeholder artwork for demo photos (Unsplash License). Demo site only \u2014 not part of the theme package.\n */\nadd_filter( 'render_block', function ( $html ) {\n\t$u = 'https://images.unsplash.com/';\n\t$q = '?auto=format&fit=crop&q=80&w=1200';\n\t$map = array(\n\t\t'assets/images/hero.svg'     => $u . 'photo-1631217868264-e5b90bb7e133' . $q,\n\t\t'assets/images/doctor-1.svg' => $u . 'photo-1594824476967-48c8b964273f' . $q,\n\t\t'assets/images/doctor-2.svg' => $u . 'photo-1622253692010-333f2da6031d' . $q,\n\t\t'assets/images/doctor-3.svg' => $u . 'photo-1659353888906-adb3e0041693' . $q,\n\t);\n\tforeach ( $map as $from => $to ) {\n\t\t$html = preg_replace( '#https?://[^\"\\')\\s]*/themes/pulsea/' . preg_quote( $from, '#' ) . '#', $to, $html );\n\t}\n\treturn $html;\n} );\n"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Pulsea",
+        "blogdescription": "Family Clinic"
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "permalink_structure": "/%postname%/"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; wp_delete_post(2, true); wp_delete_post(1, true); foreach (array('Services','Doctors','About','Contact') as $t) { wp_insert_post(array('post_title'=>$t,'post_status'=>'publish','post_type'=>'page','post_content'=>'<!-- wp:paragraph --><p>Sample page content.</p><!-- /wp:paragraph -->')); } for ($i=1;$i<=3;$i++) { wp_insert_post(array('post_title'=>\"Health tip #$i\",'post_status'=>'publish','post_content'=>'<!-- wp:paragraph --><p>Simple advice from our doctors.</p><!-- /wp:paragraph -->')); }"
+    }
+  ],
+  "meta": {
+    "title": "Pulsea \u2014 Clinic Block Theme demo",
+    "author": "Pulsea Studio"
+  }
+}
